@@ -48,8 +48,13 @@ a {
   color: #ffc72c;
 }
 
+html {
+  background-color: #0b1a33;
+}
+
 #content {
-  width: 75%;
+  width: 90%;
+  max-width: 1100px;
   margin: 0 auto;
   background-color: #13284f;
   padding: 30px 40px;
