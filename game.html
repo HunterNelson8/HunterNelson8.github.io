@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Free Throw Game</title>
+  <style>
+    body {
+      background-color: #0b1a33;
+      font-family: Arial, Helvetica, sans-serif;
+      color: white;
+      text-align: center;
+    }
+    a {
+      color: #ffc72c;
+    }
+    #meter {
+      position: relative;
+      width: 400px;
+      height: 30px;
+      margin: 30px auto;
+      background-color: #dddddd;
+      border: 2px solid white;
+    }
+    #green {
+      position: absolute;
+      left: 170px;
+      width: 60px;
+      height: 30px;
+      background-color: #2ecc71;
+    }
+    #marker {
+      position: absolute;
+      left: 0px;
+      width: 6px;
+      height: 30px;
+      background-color: black;
+    }
+    button {
+      font-size: 20px;
+      padding: 10px 30px;
+      background-color: #ffc72c;
+      border: none;
+      cursor: pointer;
+    }
+    #message {
+      font-size: 24px;
+      height: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <p><a href="scratch.html">Back to Basketball Page</a></p>
+
+  <h1>Free Throw Game</h1>
+  <p>Press Shoot (or the space bar) when the black line is in the green zone. You get 10 shots.</p>
+  <p>The green zone gets smaller and the line gets faster every time you make a shot.</p>
+
+  <div id="meter">
+    <div id="green"></div>
+    <div id="marker"></div>
+  </div>
+
+  <button id="shootButton" onclick="shoot()">Shoot</button>
+
+  <p id="message"></p>
+  <p>Shots: <span id="shots">0</span> / 10 &nbsp; | &nbsp; Makes: <span id="makes">0</span> &nbsp; | &nbsp; Streak: <span id="streak">0</span></p>
+  <p>Best score: <span id="best">0</span></p>
+
+  <script>
+    let position = 0;
+    let direction = 1;
+    let speed = 4;
+    let shots = 0;
+    let makes = 0;
+    let streak = 0;
+    let best = 0;
+    let greenWidth = 60;
+    let gameOver = false;
+
+    // move the black line back and forth
+    function moveMarker() {
+      if (!gameOver) {
+        position = position + speed * direction;
+        if (position >= 394 || position <= 0) {
+          direction = direction * -1;
+        }
+        document.getElementById("marker").style.left = position + "px";
+      }
+      requestAnimationFrame(moveMarker);
+    }
+
+    function shoot() {
+      document.getElementById("shootButton").blur();
+      if (gameOver) {
+        restart();
+        return;
+      }
+
+      shots = shots + 1;
+      let greenLeft = 200 - greenWidth / 2;
+      let greenRight = 200 + greenWidth / 2;
+
+      if (position + 3 >= greenLeft && position + 3 <= greenRight) {
+        makes = makes + 1;
+        streak = streak + 1;
+        document.getElementById("message").innerText = "Swish! 🏀";
+        // make it harder after each make
+        greenWidth = Math.max(20, greenWidth - 6);
+        speed = speed + 0.5;
+      } else {
+        streak = 0;
+        document.getElementById("message").innerText = "Brick. Try again.";
+      }
+
+      document.getElementById("green").style.width = greenWidth + "px";
+      document.getElementById("green").style.left = (200 - greenWidth / 2) + "px";
+      document.getElementById("shots").innerText = shots;
+      document.getElementById("makes").innerText = makes;
+      document.getElementById("streak").innerText = streak;
+
+      if (shots == 10) {
+        gameOver = true;
+        if (makes > best) {
+          best = makes;
+          document.getElementById("best").innerText = best;
+        }
+        document.getElementById("message").innerText = "Game over! You made " + makes + " out of 10.";
+        document.getElementById("shootButton").innerText = "Play Again";
+      }
+    }
+
+    function restart() {
+      shots = 0;
+      makes = 0;
+      streak = 0;
+      speed = 4;
+      greenWidth = 60;
+      gameOver = false;
+      document.getElementById("green").style.width = "60px";
+      document.getElementById("green").style.left = "170px";
+      document.getElementById("shots").innerText = 0;
+      document.getElementById("makes").innerText = 0;
+      document.getElementById("streak").innerText = 0;
+      document.getElementById("message").innerText = "";
+      document.getElementById("shootButton").innerText = "Shoot";
+    }
+
+    // space bar also shoots
+    document.addEventListener("keydown", function(event) {
+      if (event.code == "Space") {
+        event.preventDefault();
+        shoot();
+      }
+    });
+
+    moveMarker();
+  </script>
+
+</body>
+</html>
